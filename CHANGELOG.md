@@ -2,6 +2,9 @@
 
 All times CST.
 
+## Docs — Nov 28, 2026, 11:20 AM
+- Incident report rev 2.6: two builds of the kit (ARM and a new 32-bit Intel build for Intel controllers such as HC-800 / EA-3 / EA-5) with hashes (6.17); armed EA-3 boot capture explaining "five pings then dark" (6.18); new indicators: /home/root/sshd_config.stock, 104.16.180.112 (Cloudflare, record only).
+
 ## Docs — Nov 27, 2026, 8:20 PM
 - Incident report rev 2.5: a unit where the attacker installed, tested and removed the kit themselves (6.15, from rob____'s logs), and the UART plan for the armed EA-3 (6.16).
 
