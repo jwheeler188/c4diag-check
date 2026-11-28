@@ -2,6 +2,9 @@
 
 All times CST.
 
+## Docs — Nov 28, 2026, 4:05 PM
+- Incident report rev 2.8: ADI's Nov 28 integrator email about new security measures and VPN access being blocked (7.1).
+
 ## Recovery survey — Nov 28, 2026, 11:40 AM
 - New `recovery-survey/` folder: a read-only hardware survey script (`c4-survey.sh`) and instructions for collecting UART pinouts, rescue-shell tools, partition layouts and watchdog timing per model, for the upcoming UART recovery tool.
 
