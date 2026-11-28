@@ -9,11 +9,13 @@ We're building a tool that restores a controller the c4diagd kit has armed, over
 | Model | UART pinout | Break into rescue shell | Rescue-shell tools | Partition layout | Watchdog |
 |---|---|---|---|---|---|
 | CA-1 | have | `c4` | needed | partly (recovery = mmcblk1p3); clean config from an older OS | needed |
-| EA-3 | have | `c4` | in progress | have | ~300 s (bootloader) |
+| EA-3 | have | `c4` (works after a watchdog reset too) | have: BusyBox 1.27.1 with dd, md5sum, sha1sum (no sha256sum), tar, gzip, xz, find, diff, e2fsck; ext4 + vfat; USB stick = /dev/sda1 | have: p1 rootfs 6 GiB, p2 recovery 1 GiB, p3 logs 32 MiB, boot0/1, 16 MiB SPI flash (mtdblock0) | 300 s from the bootloader's "WDT Enable" line (~290 s usable in the shell); no /dev/watchdog |
 | CORE 1 / 3 / 5 / Lite | **needed** | `c4` (to confirm) | needed | partly (recovery = mmcblk0p2) | needed |
 | CA-10 | **needed** | `c4` (to confirm) | needed | needed | needed |
 | EA-1 / EA-5 | **needed** | `c4` (to confirm) | needed | needed | needed |
 | HC-250 / HC-800 | **needed** | `c4` (to confirm) | needed | needed | needed |
+
+**Pin order tip (from FiniteLabs):** every board seen so far (EA, CORE and CA) has a small dot marking the start of the debug header, and the pin order from that dot is the same on all of them. On the EA-3 the dot is next to TX, so from the dot: **TX, GND, RX, +3.3 V**. If your board matches, a photo showing the dot is enough.
 
 For pinouts: a photo of the debug header with the pins labelled (GND, TX, RX, VCC) is ideal. All Control4 debug UARTs are 3.3 V, so use a 3.3 V USB-serial adapter and leave VCC unconnected.
 
