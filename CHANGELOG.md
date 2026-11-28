@@ -2,6 +2,9 @@
 
 All times CST.
 
+## Docs — Nov 28, 2026, 12:30 PM
+- Incident report rev 2.7: what the kit does, from static analysis of both builds (6.19). Standby units could be armed remotely at once; armed units back up every changed file to the recovery partition; factory restore is defeated on armed COREs; offline recovery looks possible. New indicator: /recovery/c4diag/. The technical write-up is shared privately with vetted researchers and is not in this repo.
+
 ## Docs — Nov 28, 2026, 11:20 AM
 - Incident report rev 2.6: two builds of the kit (ARM and a new 32-bit Intel build for Intel controllers such as HC-800 / EA-3 / EA-5) with hashes (6.17); armed EA-3 boot capture explaining "five pings then dark" (6.18); new indicators: /home/root/sshd_config.stock, 104.16.180.112 (Cloudflare, record only).
 
