@@ -15,7 +15,7 @@ We're building a tool that restores a controller the c4diagd kit has armed, over
 | EA-1 / EA-5 | **needed** | `c4` (to confirm) | needed | needed | needed |
 | HC-250 / HC-800 | **needed** | `c4` (to confirm) | needed | needed | needed |
 
-For pinouts: a photo of the debug header with the pins labelled (GND, TX, RX, VCC) and the **voltage** (3.3 V or 1.8 V, measured from GND to TX while the unit boots) is ideal.
+For pinouts: a photo of the debug header with the pins labelled (GND, TX, RX, VCC) is ideal. All Control4 debug UARTs are 3.3 V, so use a 3.3 V USB-serial adapter and leave VCC unconnected.
 
 ## Part A: survey a running controller (over SSH)
 
