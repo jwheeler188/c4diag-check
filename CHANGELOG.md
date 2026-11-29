@@ -2,6 +2,12 @@
 
 All times CST.
 
+## 1.19 — Nov 28, 2026, 8:15 PM
+- **c4diag-check.sh rev 2.2:** asks the running sshd which login methods it offers, from 127.0.0.1 (the address relay logins come from), without attempting a login. It now says plainly when password login is live even though sshd_config says no (sshd hasn't reloaded the file), and how to fix it. Found on a tester's CA-10. If the test can't run, it falls back to the old start-time note.
+
+## Docs — Nov 28, 2026, 8:15 PM
+- Incident report rev 2.10: first confirmed CA-10 added (6.13, 6.20); a running sshd can keep accepting passwords after the file is fixed until it's reloaded (6.20).
+
 ## Docs — Nov 28, 2026, 7:45 PM
 - Incident report rev 2.9: contents of Control4's Nov 24 Tech Community article (000013328), the one the Nov 25 dealer email links to (7.1).
 

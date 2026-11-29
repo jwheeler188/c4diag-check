@@ -6,7 +6,7 @@
 # This script only reads. It does not stop, delete or change anything.
 # If it reports ARMED, stop and escalate to Control4. Do not reboot or kill processes.
 
-echo "=== c4diag check rev 2.1  $(date)  host: $(hostname) ==="
+echo "=== c4diag check rev 2.2  $(date)  host: $(hostname) ==="
 FOUND=0; ARMED=0; CLEANED=0; TIMEHINT=0; MASKED=0
 
 say() { printf '%-48s %s\n' "$1" "$2"; }
@@ -112,6 +112,7 @@ if grep -qi '^PasswordAuthentication[[:space:]]*yes' /etc/ssh/sshd_config 2>/dev
 else say "sshd_config PasswordAuthentication" "not enabled in the file"; fi
 # The running sshd keeps the settings it started with. If the file changed after sshd
 # started, password login may still be accepted. (The launchers also test this from outside.)
+STALE=""
 SSHD_PID=$(pidof sshd 2>/dev/null | tr ' ' '\n' | sort -n | head -1)
 if [ -n "$SSHD_PID" ] && [ -f /etc/ssh/sshd_config ]; then
   BTIME=$(awk '/^btime/{print $2}' /proc/stat); HZ=$(getconf CLK_TCK 2>/dev/null || echo 100)
@@ -121,8 +122,34 @@ if [ -n "$SSHD_PID" ] && [ -f /etc/ssh/sshd_config ]; then
     say "sshd started" "$(fmt $SSHD_START)"
     # sshd reloads its config on SIGHUP without changing PID or start time, so this can't tell
     # a reloaded sshd from a stale one. The launchers' outside test is the real answer.
-    [ -n "$CFG" ] && [ "$CFG" -gt "$SSHD_START" ] && say "  running sshd" "started before the last config change: fine if it was reloaded (kill -HUP) since; see the launcher's login-methods line"
+    [ -n "$CFG" ] && [ "$CFG" -gt "$SSHD_START" ] && STALE=1
   fi
+fi
+# Ask the running sshd which login methods it offers, from 127.0.0.1 (the same address the
+# Remote Access relay logins come from). Method "none" is requested, so no login is attempted.
+LIVEPW=""
+SSHPORT=$(grep -iE '^[[:space:]]*Port[[:space:]]' /etc/ssh/sshd_config 2>/dev/null | head -1 | awk '{print $2}')
+[ -z "$SSHPORT" ] && SSHPORT=22
+if [ -n "$SSHD_PID" ] && command -v ssh >/dev/null 2>&1; then
+  TO=""; command -v timeout >/dev/null 2>&1 && TO="timeout 10"
+  METH=$($TO ssh -o BatchMode=yes -o PreferredAuthentications=none -o StrictHostKeyChecking=no \
+         -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -o LogLevel=ERROR -p "$SSHPORT" \
+         root@127.0.0.1 true 2>&1 </dev/null | sed -n 's/.*Permission denied (\([^)]*\)).*/\1/p' | head -1)
+  if [ -n "$METH" ]; then
+    case ",$METH," in
+      *,password,*|*,keyboard-interactive,*)
+        LIVEPW=1
+        if grep -qi '^PasswordAuthentication[[:space:]]*yes' /etc/ssh/sshd_config 2>/dev/null; then
+          say "running sshd login methods" "$METH  <-- PASSWORD LOGIN IS LIVE (set PasswordAuthentication no, then kill -HUP \$(pidof sshd))"
+        else
+          say "running sshd login methods" "$METH  <-- PASSWORD LOGIN IS LIVE although the file says no: sshd has not reloaded it. Run kill -HUP \$(pidof sshd)"
+        fi ;;
+      *) LIVEPW=0; say "running sshd login methods" "$METH (password login off)" ;;
+    esac
+  fi
+fi
+if [ -z "$LIVEPW" ] && [ "$STALE" = 1 ]; then
+  say "  running sshd" "started before the last config change and could not be tested here: run kill -HUP \$(pidof sshd) to be sure it uses the current file, or see the launcher's login-methods line"
 fi
 # On every infected unit seen so far, the kit rewrote sshd_config during install (Nov 22) and
 # Control4's cleanup left it alone, so a change in that window is supporting evidence.
@@ -225,6 +252,7 @@ echo "--- Hardening suggestions (do not affect the result) ---"
 HARD=0
 cfgval() { grep -iE "^[[:space:]]*$1[[:space:]]" /etc/ssh/sshd_config 2>/dev/null | head -1 | awk '{print tolower($2)}'; }
 [ "$(cfgval PasswordAuthentication)" = yes ] && { echo "  PasswordAuthentication yes -> set to no and restart sshd (the attacker relied on this)"; HARD=1; }
+[ "$LIVEPW" = 1 ] && [ "$(cfgval PasswordAuthentication)" != yes ] && { echo "  The running sshd still accepts passwords -> kill -HUP \$(pidof sshd) so it uses the file's PasswordAuthentication no"; HARD=1; }
 [ "$(cfgval PermitRootLogin)" = yes ] && { echo "  PermitRootLogin yes -> prohibit-password: root then only accepts keys and Control4's support certificates, whatever the password settings say"; HARD=1; }
 [ "$(cfgval KbdInteractiveAuthentication)" = yes ] && { echo "  KbdInteractiveAuthentication yes -> no (keyboard-interactive can allow password-style logins)"; HARD=1; }
 [ "$(cfgval ChallengeResponseAuthentication)" = yes ] && { echo "  ChallengeResponseAuthentication yes -> no (older name for the same setting)"; HARD=1; }
