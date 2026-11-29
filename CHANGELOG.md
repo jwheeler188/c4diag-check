@@ -2,6 +2,9 @@
 
 All times CST.
 
+## Docs — Nov 29, 2026, 8:45 AM
+- Incident report rev 2.11: an armed EA-3 analysed (6.21). It was locked Nov 24 at 12:01 UTC, a day after Control4's cleanup missed it; EA-specific lock steps; offline recovery confirmed on Intel. Corrections from that analysis (polling interval, modes, network and watchdog behaviour per model, arming fingerprint per campaign) and new indicators.
+
 ## 1.19 — Nov 28, 2026, 8:15 PM
 - **c4diag-check.sh rev 2.2:** asks the running sshd which login methods it offers, from 127.0.0.1 (the address relay logins come from), without attempting a login. It now says plainly when password login is live even though sshd_config says no (sshd hasn't reloaded the file), and how to fix it. Found on a tester's CA-10. If the test can't run, it falls back to the old start-time note.
 
