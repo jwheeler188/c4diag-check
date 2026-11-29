@@ -2,6 +2,9 @@
 
 All times CST.
 
+## Docs — Nov 29, 2026, 9:00 AM
+- Incident report rev 2.12: acknowledgements (Dom, Finite Labs LLC, Mark Frelink, and the owners and dealers who shared results); timeline fix for the Nov 22 discovery post.
+
 ## Docs — Nov 29, 2026, 8:45 AM
 - Incident report rev 2.11: an armed EA-3 analysed (6.21). It was locked Nov 24 at 12:01 UTC, a day after Control4's cleanup missed it; EA-specific lock steps; offline recovery confirmed on Intel. Corrections from that analysis (polling interval, modes, network and watchdog behaviour per model, arming fingerprint per campaign) and new indicators.
 
