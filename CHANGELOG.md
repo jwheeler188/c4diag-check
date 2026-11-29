@@ -2,6 +2,9 @@
 
 All times CST.
 
+## Docs — Nov 28, 2026, 7:45 PM
+- Incident report rev 2.9: contents of Control4's Nov 24 Tech Community article (000013328), the one the Nov 25 dealer email links to (7.1).
+
 ## Docs — Nov 28, 2026, 4:05 PM
 - Incident report rev 2.8: ADI's Nov 28 integrator email about new security measures and VPN access being blocked (7.1).
 
