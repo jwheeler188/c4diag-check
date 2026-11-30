@@ -11,7 +11,7 @@ We're building a tool that restores a controller the c4diagd kit has armed, over
 | CA-1 | have | `c4` | needed | partly (recovery = mmcblk1p3); clean config from an older OS | needed |
 | EA-3 | have | `c4` (works after a watchdog reset too) | have: BusyBox 1.27.1 with dd, md5sum, sha1sum (no sha256sum), tar, gzip, xz, find, diff, e2fsck; ext4 + vfat; USB stick = /dev/sda1 | have: p1 rootfs 6 GiB, p2 recovery 1 GiB, p3 logs 32 MiB, boot0/1, 16 MiB SPI flash (mtdblock0) | 300 s from the bootloader's "WDT Enable" line (~290 s usable in the shell); no /dev/watchdog |
 | CORE 1 / 3 / 5 / Lite | **needed** | `c4` (to confirm) | needed | partly (recovery = mmcblk0p2) | needed |
-| CA-10 | **needed** | `c4` (to confirm) | needed | needed | needed |
+| CA-10 | **needed** (console is ttyS5, 115200; header location and voltage unknown, may be RS-232 rather than 3.3 V, check before connecting) | `c4` (to confirm) | needed from the rescue shell (full-OS survey in hand) | have: two SSDs mirrored with Linux software RAID (md): boot, swap, recfs, rootfs, persistent, boot_recovery on each; EFI boot, no U-Boot/fw_printenv | IT8686 hardware watchdog, 60 s, cannot be stopped once started; reset every 10 s by /sbin/watchdog in the full OS. Behaviour in the rescue shell needed |
 | EA-1 / EA-5 | **needed** | `c4` (to confirm) | needed | needed | needed |
 | HC-250 / HC-800 | **needed** | `c4` (to confirm) | needed | needed | needed |
 

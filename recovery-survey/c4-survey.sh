@@ -1,5 +1,5 @@
 #!/bin/sh
-# c4-survey.sh  rev 1.0  (Nov 28, 2026)
+# c4-survey.sh  rev 1.1  (Nov 29, 2026)
 # Read-only hardware survey for the UART recovery tool project.
 # Records: model and OS, rescue-shell/OS tools, partition layout, bootloader
 # settings, watchdog details, console and USB. It changes nothing.
@@ -8,11 +8,15 @@
 #           sh c4-survey.sh peek       (also mounts unmounted partitions
 #                                       READ-ONLY and lists their top level)
 #
-# MAC addresses, serial numbers and IP addresses are masked in the output.
+# MAC addresses, Control4 MAC-based names, serial numbers and IP addresses are
+# masked, and network-share mounts (NAS, SMB/CIFS, NFS) are left out.
 # It never opens /dev/watchdog (opening it can start a reboot timer).
 # Works on BusyBox sh. Run as root. Share the output privately (DM), not in
 # public channels.
 
+# Some shells start scripts with an empty PATH; without this every tool
+# looks missing (rev 1.0 bug).
+PATH=/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin${PATH:+:$PATH}; export PATH
 PEEK=0; [ "$1" = "peek" ] && PEEK=1
 MNT=/tmp/c4survey.$$
 
@@ -22,13 +26,16 @@ redact() {
       -e 's/\(ethaddr[0-9]*=\).*/\1<masked>/' \
       -e 's/\(ipaddr=\)[^ ]*/\1<masked>/g' -e 's/\(serverip=\)[^ ]*/\1<masked>/g' \
       -e 's/\(gatewayip=\)[^ ]*/\1<masked>/g' -e 's/\( ip=\)[^ ]*/\1<masked>/g' \
-      -e 's/\(netmask=\)[^ ]*/\1<masked>/g'
+      -e 's/\(netmask=\)[^ ]*/\1<masked>/g' \
+      -e 's/000[Ff][Ff][Ff][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f][0-9A-Fa-f]/<MAC>/g' \
+      -e 's/\([^0-9.]\|^\)[0-9]\{1,3\}\.[0-9]\{1,3\}\.[0-9]\{1,3\}\.[0-9]\{1,3\}\([^0-9.]\|$\)/\1<ip>\2/g' \
+      -e 's/\(username=\)[^,]*/\1<masked>/g'
 }
 sec() { echo; echo "===== $1 ====="; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
 {
-echo "c4-survey rev 1.0   $(date -u 2>/dev/null)"
+echo "c4-survey rev 1.1   $(date -u 2>/dev/null)"
 
 sec "1. Model and OS"
 uname -a
@@ -74,8 +81,8 @@ for b in /sys/class/block/*; do
 done
 echo "--- blkid"
 have blkid && blkid 2>/dev/null
-echo "--- mounts"
-cat /proc/mounts
+echo "--- mounts (network shares left out)"
+grep -v -E " (cifs|smb3|nfs|nfs4|fuse.sshfs) " /proc/mounts
 for d in /dev/mmcblk0 /dev/mmcblk1 /dev/sda; do
   [ -b "$d" ] && have fdisk && { echo "--- fdisk -l $d"; fdisk -l "$d" 2>/dev/null; }
 done

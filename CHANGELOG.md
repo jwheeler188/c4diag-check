@@ -2,6 +2,11 @@
 
 All times CST.
 
+## c4-survey rev 1.1 (Nov 29, 2026)
+- Sets PATH at the start. Some shells ran rev 1.0 with an empty PATH, so every tool was reported missing.
+- Stronger redaction: Control4 MAC-based host names (000FFF...), all IPv4 addresses and SMB usernames are masked; network-share mounts (CIFS/SMB/NFS) are left out of the mount list.
+- Survey page: CA-10 row filled in from the first CA-10 survey (mirrored SSDs with software RAID, EFI boot, 60 s hardware watchdog, console on ttyS5).
+
 ## Docs — Nov 29, 2026, 9:00 AM
 - Incident report rev 2.12: acknowledgements (Dom, Finite Labs LLC, Mark Frelink, and the owners and dealers who shared results); timeline fix for the Nov 22 discovery post.
 
